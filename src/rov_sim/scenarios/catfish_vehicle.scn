@@ -20,31 +20,31 @@
 <scenario>
 <robot name="$(arg robot_name)" fixed="false" self_collisions="false">
     <!--
-      Compound base_link: HullShell carries the visual chassis and drag
-      footprint (buoyant="false"), sized to 0.25 x 0.32 x 0.20 m so the
-      7 surrounding thrusters sit outside the box and remain visible
-      rather than occluded inside the full 0.4584 x 0.5498 x 0.3089 m
-      CAD bounding box. HullShell MUST specify an explicit <mass>;
-      otherwise Stonefish computes mass = box_volume * material_density.
+      Compound base_link in Stonefish/ArduSub FRD body frame
+      (+X forward, +Y right, +Z down).
+      HullShell carries the visual chassis and drag footprint
+      (buoyant="false"), sized to 0.32 x 0.25 x 0.20 m (L x W x H) so all
+      7 thrusters sit outside the box and remain visible.
+      HullShell MUST specify an explicit <mass>; otherwise Stonefish
+      computes mass = box_volume * material_density.
 
-      BuoyancyCore supplies the buoyant volume: 0.25 x 0.32 x 0.20 m =
+      BuoyancyCore supplies the buoyant volume: 0.32 x 0.25 x 0.20 m =
       0.016 m^3 => 16.0 kg displaced water at 1000 kg/m^3.
       Total mass = 12.5 + 3.0 = 15.5 kg => +0.5 kg (~4.9 N) net positive
-      buoyancy so Catfish floats gently when unpowered. Tune <mass> (or
-      BuoyancyCore dimensions) to match your measured vehicle mass.
+      buoyancy, with CoB 2 cm above CoG for gentle passive righting torque.
     -->
     <base_link name="Hull" type="compound" physics="submerged">
         <external_part name="HullShell" type="box" physics="submerged" buoyant="false">
-            <dimensions xyz="0.25 0.32 0.20"/>
-            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <dimensions xyz="0.32 0.25 0.20"/>
+            <origin xyz="0 0 0.01" rpy="0 0 0"/>
             <material name="Neutral"/>
             <mass value="12.5"/>
             <look name="hull"/>
             <compound_transform xyz="0 0 0" rpy="0 0 0"/>
         </external_part>
         <internal_part name="BuoyancyCore" type="box" physics="submerged" buoyant="true">
-            <dimensions xyz="0.25 0.32 0.20"/>
-            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <dimensions xyz="0.32 0.25 0.20"/>
+            <origin xyz="0 0 -0.01" rpy="0 0 0"/>
             <material name="Neutral"/>
             <mass value="3.0"/>
             <look name="hull"/>
@@ -52,10 +52,20 @@
         </internal_part>
     </base_link>
 
-    <!-- T1: front_right_vectored, motor 1, CW -->
+    <!--
+      Thruster positions converted from CAD (+X right, +Y aft, +Z up)
+      to Stonefish/ArduSub FRD (+X fwd, +Y right, +Z down):
+        x_frd = -y_cad,  y_frd = +x_cad,  z_frd = -z_cad
+      Orientations (rpy) align local +X thrust axis with AP_Motors6DOF
+      SUB_FRAME_CUSTOM signs so positive setpoint (+1.0) matches motor
+      mixing (+Yaw: T1/T4 +, T2/T3 -; +Fwd: T1/T2 -, T3/T4 +;
+      +LatRight: T1/T3 +, T2/T4 -; +Down/+Z: T5/T6/T7 +).
+    -->
+
+    <!-- T1: front_right_vectored, motor 1, CW (thrust dir: -0.707, +0.707, 0) -->
     <actuator name="Thruster1" type="thruster">
         <link name="Hull"/>
-        <origin xyz="0.178 -0.180 -0.054" rpy="0 0 -0.7854"/>
+        <origin xyz="0.180 0.178 0.054" rpy="0 0 2.3562"/>
         <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
         <propeller diameter="0.076" right="true">
             <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
@@ -69,10 +79,10 @@
         </thrust_model>
     </actuator>
 
-    <!-- T2: front_left_vectored, motor 2, CCW -->
+    <!-- T2: front_left_vectored, motor 2, CCW (thrust dir: -0.707, -0.707, 0) -->
     <actuator name="Thruster2" type="thruster">
         <link name="Hull"/>
-        <origin xyz="-0.178 -0.180 -0.054" rpy="0 0 -2.3562"/>
+        <origin xyz="0.180 -0.178 0.054" rpy="0 0 -2.3562"/>
         <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
         <propeller diameter="0.076" right="false">
             <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
@@ -86,10 +96,10 @@
         </thrust_model>
     </actuator>
 
-    <!-- T3: back_right_vectored, motor 3, CCW -->
+    <!-- T3: back_right_vectored, motor 3, CCW (thrust dir: +0.707, +0.707, 0) -->
     <actuator name="Thruster3" type="thruster">
         <link name="Hull"/>
-        <origin xyz="0.178 0.180 -0.054" rpy="0 0 0.7854"/>
+        <origin xyz="-0.180 0.178 0.054" rpy="0 0 0.7854"/>
         <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
         <propeller diameter="0.076" right="false">
             <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
@@ -103,10 +113,10 @@
         </thrust_model>
     </actuator>
 
-    <!-- T4: back_left_vectored, motor 4, CW -->
+    <!-- T4: back_left_vectored, motor 4, CW (thrust dir: +0.707, -0.707, 0) -->
     <actuator name="Thruster4" type="thruster">
         <link name="Hull"/>
-        <origin xyz="-0.178 0.180 -0.054" rpy="0 0 2.3562"/>
+        <origin xyz="-0.180 -0.178 0.054" rpy="0 0 -0.7854"/>
         <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
         <propeller diameter="0.076" right="true">
             <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
@@ -120,10 +130,10 @@
         </thrust_model>
     </actuator>
 
-    <!-- T5: right_vertical, motor 5, CW -->
+    <!-- T5: right_vertical, motor 5, CW (thrust dir: 0, 0, +1 down) -->
     <actuator name="Thruster5" type="thruster">
         <link name="Hull"/>
-        <origin xyz="0.170 -0.038 -0.009" rpy="0 -1.5708 0"/>
+        <origin xyz="0.038 0.170 0.009" rpy="0 -1.5708 0"/>
         <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
         <propeller diameter="0.076" right="true">
             <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
@@ -137,10 +147,10 @@
         </thrust_model>
     </actuator>
 
-    <!-- T6: left_vertical, motor 6, CCW -->
+    <!-- T6: left_vertical, motor 6, CCW (thrust dir: 0, 0, +1 down) -->
     <actuator name="Thruster6" type="thruster">
         <link name="Hull"/>
-        <origin xyz="-0.170 -0.038 -0.009" rpy="0 -1.5708 0"/>
+        <origin xyz="0.038 -0.170 0.009" rpy="0 -1.5708 0"/>
         <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
         <propeller diameter="0.076" right="false">
             <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
@@ -154,10 +164,10 @@
         </thrust_model>
     </actuator>
 
-    <!-- T7: rear_vertical, motor 7, CW -->
+    <!-- T7: rear_vertical, motor 7, CW (thrust dir: 0, 0, +1 down) -->
     <actuator name="Thruster7" type="thruster">
         <link name="Hull"/>
-        <origin xyz="0.0 0.256 0.072" rpy="0 -1.5708 0"/>
+        <origin xyz="-0.256 0.0 -0.072" rpy="0 -1.5708 0"/>
         <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
         <propeller diameter="0.076" right="true">
             <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>

@@ -181,7 +181,6 @@ class TeleopRelayNode(Node):
     def _send_manual_control(self):
         if not self._ensure_connected():
             return
-        self._drain_mavlink()
         age_ns = (self.get_clock().now() - self._last_cmd_time).nanoseconds
         if age_ns > self._timeout_ns:
             # Command is stale -- fail safe to neutral rather than keep
@@ -191,6 +190,7 @@ class TeleopRelayNode(Node):
             x, y, z, r = self._x, self._y, self._z, self._r
 
         try:
+            self._drain_mavlink()
             self._mav.mav.manual_control_send(
                 self._target_system, x, y, z, r, 0)
         except OSError as exc:

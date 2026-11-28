@@ -37,6 +37,8 @@ def generate_launch_description():
 
     gui = LaunchConfiguration('gui')
     simulation_rate = LaunchConfiguration('simulation_rate')
+    window_res_x = LaunchConfiguration('window_res_x')
+    window_res_y = LaunchConfiguration('window_res_y')
     scenario_desc = LaunchConfiguration('scenario_desc')
     ardusub_sensor_port = LaunchConfiguration('ardusub_sensor_port')
     bridge_listen_port = LaunchConfiguration('bridge_listen_port')
@@ -44,6 +46,8 @@ def generate_launch_description():
 
     gui_arg = DeclareLaunchArgument('gui', default_value='true')
     simulation_rate_arg = DeclareLaunchArgument('simulation_rate', default_value='100.0')
+    window_res_x_arg = DeclareLaunchArgument('window_res_x', default_value='1920')
+    window_res_y_arg = DeclareLaunchArgument('window_res_y', default_value='1120')
     scenario_desc_arg = DeclareLaunchArgument(
         'scenario_desc',
         default_value=os.path.join(rov_sim_share, 'scenarios', 'catfish_world.scn'))
@@ -59,6 +63,8 @@ def generate_launch_description():
             'simulation_data': '/usr/local/share/Stonefish',
             'scenario_desc': scenario_desc,
             'simulation_rate': simulation_rate,
+            'window_res_x': window_res_x,
+            'window_res_y': window_res_y,
         }.items(),
         condition=IfCondition(gui),
     )
@@ -119,6 +125,8 @@ def generate_launch_description():
     return LaunchDescription([
         gui_arg,
         simulation_rate_arg,
+        window_res_x_arg,
+        window_res_y_arg,
         scenario_desc_arg,
         ardusub_sensor_port_arg,
         bridge_listen_port_arg,

@@ -2,9 +2,11 @@
 import select
 import sys
 import termios
+import time
 import tty
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from std_msgs.msg import Bool, String
@@ -12,12 +14,12 @@ from std_msgs.msg import Bool, String
 HELP_TEXT = """
 Catfish v1.2 CLI Teleop
 -----------------------
-Movement (hold or tap; 'x' or release stops via relay timeout):
-  w / s : surge forward / backward
-  a / d : sway left / right
-  r / f : heave up / down
-  q / e : yaw left / right
-  x     : neutral (zero all axes)
+Movement (latches until 'x' / Space or another key):
+  w / s       : surge forward / backward
+  a / d       : sway left / right
+  r / f       : heave up / down
+  q / e       : yaw left / right
+  x or Space  : stop (neutral all axes)
 
 Vehicle & gain:
   1 / 0 : arm / disarm thrusters
@@ -45,7 +47,7 @@ class CliTeleopNode(Node):
         self._mode_pub = self.create_publisher(
             String, self.get_parameter('mode_topic').value, 10)
 
-        self.scale = 0.5
+        self.scale = 0.8
         self.vx = 0.0
         self.vy = 0.0
         self.vz = 0.0
@@ -66,7 +68,7 @@ class CliTeleopNode(Node):
         self._mode_pub.publish(String(data=mode))
 
 
-def _read_key(timeout_sec: float = 0.1) -> str:
+def _read_key(timeout_sec: float = 0.05) -> str:
     rlist, _, _ = select.select([sys.stdin], [], [], timeout_sec)
     if rlist:
         return sys.stdin.read(1)
@@ -98,12 +100,21 @@ def main(args=None):
         'q': (0.0, 0.0, 0.0, -1.0),
         'e': (0.0, 0.0, 0.0, 1.0),
         'x': (0.0, 0.0, 0.0, 0.0),
+        ' ': (0.0, 0.0, 0.0, 0.0),
     }
 
+    last_pub = 0.0
     try:
         tty.setraw(sys.stdin.fileno())
         while rclpy.ok():
-            key = _read_key(0.1)
+            now = time.monotonic()
+            # Republish active motion command at 10 Hz so teleop_relay_node's
+            # 0.5s safety watchdog keeps driving until 'x' / Space is pressed.
+            if (node.vx or node.vy or node.vz or node.wz) and (now - last_pub >= 0.1):
+                node.publish_cmd()
+                last_pub = now
+
+            key = _read_key(0.05)
             if not key:
                 continue
             if key in ('\x03', '\x1b'):  # Ctrl-C or Esc
@@ -112,6 +123,7 @@ def main(args=None):
             if ch in motion_keys:
                 node.vx, node.vy, node.vz, node.wz = motion_keys[ch]
                 node.publish_cmd()
+                last_pub = time.monotonic()
                 sys.stdout.write(
                     f'\r[cmd] surge={node.vx*node.scale:+.2f} '
                     f'sway={node.vy*node.scale:+.2f} '
@@ -139,6 +151,8 @@ def main(args=None):
                 node.scale = max(0.1, round(node.scale - 0.1, 2))
                 sys.stdout.write(f'\r[scale] {int(node.scale * 100)}%\n\r')
             sys.stdout.flush()
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
     finally:
         node.vx = node.vy = node.vz = node.wz = 0.0
         node.publish_cmd()

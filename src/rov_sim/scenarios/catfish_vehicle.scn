@@ -20,14 +20,14 @@
 <scenario>
 <robot name="$(arg robot_name)" fixed="false" self_collisions="false">
     <!--
-      Compound base_link: a full-bounding-box shell carries the visual
-      shape and hydrodynamic drag footprint (buoyant="false" — it is a
-      thin-walled chassis, not a solid block, so it must not displace
-      water as if solid). HullShell MUST specify an explicit <mass>;
-      otherwise Stonefish computes mass = box_volume * material_density
-      (~77.85 kg), making the vehicle sink.
+      Compound base_link: HullShell carries the visual chassis and drag
+      footprint (buoyant="false"), sized to 0.25 x 0.32 x 0.20 m so the
+      7 surrounding thrusters sit outside the box and remain visible
+      rather than occluded inside the full 0.4584 x 0.5498 x 0.3089 m
+      CAD bounding box. HullShell MUST specify an explicit <mass>;
+      otherwise Stonefish computes mass = box_volume * material_density.
 
-      BuoyancyCore supplies the buoyant volume: 0.2 x 0.2 x 0.4 m =
+      BuoyancyCore supplies the buoyant volume: 0.25 x 0.32 x 0.20 m =
       0.016 m^3 => 16.0 kg displaced water at 1000 kg/m^3.
       Total mass = 12.5 + 3.0 = 15.5 kg => +0.5 kg (~4.9 N) net positive
       buoyancy so Catfish floats gently when unpowered. Tune <mass> (or
@@ -35,7 +35,7 @@
     -->
     <base_link name="Hull" type="compound" physics="submerged">
         <external_part name="HullShell" type="box" physics="submerged" buoyant="false">
-            <dimensions xyz="0.4584 0.5498 0.3089"/>
+            <dimensions xyz="0.25 0.32 0.20"/>
             <origin xyz="0 0 0" rpy="0 0 0"/>
             <material name="Neutral"/>
             <mass value="12.5"/>
@@ -43,7 +43,7 @@
             <compound_transform xyz="0 0 0" rpy="0 0 0"/>
         </external_part>
         <internal_part name="BuoyancyCore" type="box" physics="submerged" buoyant="true">
-            <dimensions xyz="0.2 0.2 0.4"/>
+            <dimensions xyz="0.25 0.32 0.20"/>
             <origin xyz="0 0 0" rpy="0 0 0"/>
             <material name="Neutral"/>
             <mass value="3.0"/>

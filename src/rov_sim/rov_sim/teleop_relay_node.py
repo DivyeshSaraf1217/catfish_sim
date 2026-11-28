@@ -163,9 +163,25 @@ class TeleopRelayNode(Node):
         except OSError as exc:
             self._reset_connection(exc)
 
+    def _drain_mavlink(self):
+        """Drain incoming telemetry so TCP buffers don't back up, logging status."""
+        if self._mav is None:
+            return
+        while True:
+            msg = self._mav.recv_match(blocking=False)
+            if msg is None:
+                break
+            mtype = msg.get_type()
+            if mtype == 'STATUSTEXT':
+                self.get_logger().info(f'[ArduSub] {msg.text}')
+            elif mtype == 'COMMAND_ACK':
+                self.get_logger().info(
+                    f'[ArduSub ACK] cmd={msg.command} result={msg.result}')
+
     def _send_manual_control(self):
         if not self._ensure_connected():
             return
+        self._drain_mavlink()
         age_ns = (self.get_clock().now() - self._last_cmd_time).nanoseconds
         if age_ns > self._timeout_ns:
             # Command is stale -- fail safe to neutral rather than keep

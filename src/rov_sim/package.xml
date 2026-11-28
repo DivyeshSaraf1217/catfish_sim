@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>rov_sim</name>
+  <version>0.0.0</version>
+  <description>Catfish v1.2 ROV: Stonefish physics sim bridged to ArduSub SITL (7x T200 thrusters), with ROS 2 nodes for high-level teleop command relay only. ArduSub owns the EKF and motor mixing.</description>
+  <maintainer email="divyeshsaraff@gmail.com">divy</maintainer>
+  <license>TODO: License declaration</license>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>stonefish_ros2</exec_depend>
+  <!-- teleop_relay_node needs the pymavlink Python package (pip-only,
+       no rosdep key exists for it). It is already installed in the
+       ArduPilot venv (/home/divy/venv-ardupilot) used for SITL; run
+       ROS 2 nodes from that same environment, or pip install pymavlink
+       into whichever Python runs ros2 run. -->
+
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

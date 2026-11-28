@@ -1,0 +1,71 @@
+# Catfish v1.2 — vehicle geometry and thruster layout.
+#
+# Positions were measured directly from "Catfish v1.2 Main Assem.obj"/.step
+# (hull-frame origin = the CAD assembly origin, +X right, +Y aft, +Z up,
+# units: meters). Thrust-axis directions are NOT present in the flattened
+# mesh/BREP export and are assumed to follow the standard vectored-ROV
+# convention (45 degrees in-plane for the four corner thrusters, straight
+# +/-Z for the three vertical thrusters) consistent with the
+# "horizontal/vectored" vs "vertical" grouping already wired into
+# AP_Motors6DOF.cpp's SUB_FRAME_CUSTOM case. Verify against the real CAD
+# mate angles before trusting this for anything beyond a v1 sim.
+#
+# ArduSub (FRAME_CONFIG=7, SUB_FRAME_CUSTOM) owns the EKF, motor mixing and
+# PID control. ROS 2 only ever sends high-level teleop/guidance commands
+# into ArduSub over MAVLink — it does not touch the thruster outputs
+# directly, so motor_index here is documentation/traceability only.
+
+hull:
+  overall_dimensions_m: [0.4584, 0.5498, 0.3089]  # x (beam), y (length), z (height)
+  reference_frame: "CAD assembly origin, +X right / +Y aft / +Z up"
+
+thrusters:
+  # Corner thrusters: horizontal, vectored ~45 deg for combined surge/sway/yaw
+  - id: T1
+    name: front_right_vectored
+    motor_index: 1
+    position_m: [0.178, -0.180, -0.054]
+    thrust_axis: [0.707, -0.707, 0.0]
+    rotation: CW
+  - id: T2
+    name: front_left_vectored
+    motor_index: 2
+    position_m: [-0.178, -0.180, -0.054]
+    thrust_axis: [-0.707, -0.707, 0.0]
+    rotation: CCW
+  - id: T3
+    name: back_right_vectored
+    motor_index: 3
+    position_m: [0.178, 0.180, -0.054]
+    thrust_axis: [0.707, 0.707, 0.0]
+    rotation: CCW
+  - id: T4
+    name: back_left_vectored
+    motor_index: 4
+    position_m: [-0.178, 0.180, -0.054]
+    thrust_axis: [-0.707, 0.707, 0.0]
+    rotation: CW
+
+  # Vertical thrusters: straight Z for heave/pitch/roll
+  - id: T5
+    name: right_vertical
+    motor_index: 5
+    position_m: [0.170, -0.038, -0.009]
+    thrust_axis: [0.0, 0.0, 1.0]
+    rotation: CW
+  - id: T6
+    name: left_vertical
+    motor_index: 6
+    position_m: [-0.170, -0.038, -0.009]
+    thrust_axis: [0.0, 0.0, 1.0]
+    rotation: CCW
+  - id: T7
+    name: rear_vertical
+    motor_index: 7
+    position_m: [0.0, 0.256, 0.072]
+    thrust_axis: [0.0, 0.0, 1.0]
+    rotation: CW
+
+thruster_model:
+  type: "Blue Robotics T200"
+  source: "identified from STEP part names: T200-THRUSTER-R1-CW-1, T200 PROPELLER CCW-2"

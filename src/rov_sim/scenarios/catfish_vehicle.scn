@@ -1,0 +1,221 @@
+<?xml version="1.0"?>
+<!--
+  Catfish v1.2 — Stonefish robot definition.
+
+  ArduSub (FRAME_CONFIG=7, SUB_FRAME_CUSTOM) owns the EKF, PID loops and
+  motor mixing. This file only describes the PHYSICAL body: hull, 7x
+  Blue Robotics T200 thrusters, and the raw sensors ArduSub's SITL JSON
+  interface needs (IMU, pressure/depth, DVL). ROS 2 talks to this robot
+  only through the aggregated thruster-setpoint and sensor topics below;
+  it never computes attitude or velocity control itself.
+
+  Included from a top-level scenario file that already defines the
+  "Neutral" material and "hull"/"prop" looks. Geometry/positions sourced
+  from config/vehicle_params.yaml (measured off Catfish v1.2 Main Assem).
+
+  Hull is a box placeholder sized to the CAD bounding box
+  (0.4584 x 0.5498 x 0.3089 m) pending a decimated collision mesh from
+  the real STEP geometry — good enough for v1 buoyancy/inertia.
+-->
+<scenario>
+<robot name="$(arg robot_name)" fixed="false" self_collisions="false">
+    <!--
+      Compound base_link: a full-bounding-box shell carries the visual
+      shape and hydrodynamic drag footprint (buoyant="false" — it is a
+      thin-walled chassis, not a solid block, so it must not displace
+      water as if solid). HullShell MUST specify an explicit <mass>;
+      otherwise Stonefish computes mass = box_volume * material_density
+      (~77.85 kg), making the vehicle sink.
+
+      BuoyancyCore supplies the buoyant volume: 0.2 x 0.2 x 0.4 m =
+      0.016 m^3 => 16.0 kg displaced water at 1000 kg/m^3.
+      Total mass = 12.5 + 3.0 = 15.5 kg => +0.5 kg (~4.9 N) net positive
+      buoyancy so Catfish floats gently when unpowered. Tune <mass> (or
+      BuoyancyCore dimensions) to match your measured vehicle mass.
+    -->
+    <base_link name="Hull" type="compound" physics="submerged">
+        <external_part name="HullShell" type="box" physics="submerged" buoyant="false">
+            <dimensions xyz="0.4584 0.5498 0.3089"/>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <material name="Neutral"/>
+            <mass value="12.5"/>
+            <look name="hull"/>
+            <compound_transform xyz="0 0 0" rpy="0 0 0"/>
+        </external_part>
+        <internal_part name="BuoyancyCore" type="box" physics="submerged" buoyant="true">
+            <dimensions xyz="0.2 0.2 0.4"/>
+            <origin xyz="0 0 0" rpy="0 0 0"/>
+            <material name="Neutral"/>
+            <mass value="3.0"/>
+            <look name="hull"/>
+            <compound_transform xyz="0 0 0" rpy="0 0 0"/>
+        </internal_part>
+    </base_link>
+
+    <!-- T1: front_right_vectored, motor 1, CW -->
+    <actuator name="Thruster1" type="thruster">
+        <link name="Hull"/>
+        <origin xyz="0.178 -0.180 -0.054" rpy="0 0 -0.7854"/>
+        <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+        <propeller diameter="0.076" right="true">
+            <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
+            <material name="Neutral"/>
+            <look name="prop"/>
+        </propeller>
+        <rotor_dynamics type="zero_order"/>
+        <thrust_model type="linear_interpolation">
+            <input value="-1.0 -0.75 -0.5 -0.25 0.0 0.25 0.5 0.75 1.0"/>
+            <output value="-40.0 -32.0 -22.0 -10.0 0.0 11.0 24.0 37.0 51.0"/>
+        </thrust_model>
+    </actuator>
+
+    <!-- T2: front_left_vectored, motor 2, CCW -->
+    <actuator name="Thruster2" type="thruster">
+        <link name="Hull"/>
+        <origin xyz="-0.178 -0.180 -0.054" rpy="0 0 -2.3562"/>
+        <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+        <propeller diameter="0.076" right="false">
+            <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
+            <material name="Neutral"/>
+            <look name="prop"/>
+        </propeller>
+        <rotor_dynamics type="zero_order"/>
+        <thrust_model type="linear_interpolation">
+            <input value="-1.0 -0.75 -0.5 -0.25 0.0 0.25 0.5 0.75 1.0"/>
+            <output value="-40.0 -32.0 -22.0 -10.0 0.0 11.0 24.0 37.0 51.0"/>
+        </thrust_model>
+    </actuator>
+
+    <!-- T3: back_right_vectored, motor 3, CCW -->
+    <actuator name="Thruster3" type="thruster">
+        <link name="Hull"/>
+        <origin xyz="0.178 0.180 -0.054" rpy="0 0 0.7854"/>
+        <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+        <propeller diameter="0.076" right="false">
+            <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
+            <material name="Neutral"/>
+            <look name="prop"/>
+        </propeller>
+        <rotor_dynamics type="zero_order"/>
+        <thrust_model type="linear_interpolation">
+            <input value="-1.0 -0.75 -0.5 -0.25 0.0 0.25 0.5 0.75 1.0"/>
+            <output value="-40.0 -32.0 -22.0 -10.0 0.0 11.0 24.0 37.0 51.0"/>
+        </thrust_model>
+    </actuator>
+
+    <!-- T4: back_left_vectored, motor 4, CW -->
+    <actuator name="Thruster4" type="thruster">
+        <link name="Hull"/>
+        <origin xyz="-0.178 0.180 -0.054" rpy="0 0 2.3562"/>
+        <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+        <propeller diameter="0.076" right="true">
+            <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
+            <material name="Neutral"/>
+            <look name="prop"/>
+        </propeller>
+        <rotor_dynamics type="zero_order"/>
+        <thrust_model type="linear_interpolation">
+            <input value="-1.0 -0.75 -0.5 -0.25 0.0 0.25 0.5 0.75 1.0"/>
+            <output value="-40.0 -32.0 -22.0 -10.0 0.0 11.0 24.0 37.0 51.0"/>
+        </thrust_model>
+    </actuator>
+
+    <!-- T5: right_vertical, motor 5, CW -->
+    <actuator name="Thruster5" type="thruster">
+        <link name="Hull"/>
+        <origin xyz="0.170 -0.038 -0.009" rpy="0 -1.5708 0"/>
+        <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+        <propeller diameter="0.076" right="true">
+            <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
+            <material name="Neutral"/>
+            <look name="prop"/>
+        </propeller>
+        <rotor_dynamics type="zero_order"/>
+        <thrust_model type="linear_interpolation">
+            <input value="-1.0 -0.75 -0.5 -0.25 0.0 0.25 0.5 0.75 1.0"/>
+            <output value="-40.0 -32.0 -22.0 -10.0 0.0 11.0 24.0 37.0 51.0"/>
+        </thrust_model>
+    </actuator>
+
+    <!-- T6: left_vertical, motor 6, CCW -->
+    <actuator name="Thruster6" type="thruster">
+        <link name="Hull"/>
+        <origin xyz="-0.170 -0.038 -0.009" rpy="0 -1.5708 0"/>
+        <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+        <propeller diameter="0.076" right="false">
+            <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
+            <material name="Neutral"/>
+            <look name="prop"/>
+        </propeller>
+        <rotor_dynamics type="zero_order"/>
+        <thrust_model type="linear_interpolation">
+            <input value="-1.0 -0.75 -0.5 -0.25 0.0 0.25 0.5 0.75 1.0"/>
+            <output value="-40.0 -32.0 -22.0 -10.0 0.0 11.0 24.0 37.0 51.0"/>
+        </thrust_model>
+    </actuator>
+
+    <!-- T7: rear_vertical, motor 7, CW -->
+    <actuator name="Thruster7" type="thruster">
+        <link name="Hull"/>
+        <origin xyz="0.0 0.256 0.072" rpy="0 -1.5708 0"/>
+        <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+        <propeller diameter="0.076" right="true">
+            <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
+            <material name="Neutral"/>
+            <look name="prop"/>
+        </propeller>
+        <rotor_dynamics type="zero_order"/>
+        <thrust_model type="linear_interpolation">
+            <input value="-1.0 -0.75 -0.5 -0.25 0.0 0.25 0.5 0.75 1.0"/>
+            <output value="-40.0 -32.0 -22.0 -10.0 0.0 11.0 24.0 37.0 51.0"/>
+        </thrust_model>
+    </actuator>
+
+    <!-- Raw sensors ArduSub's SITL JSON interface fuses in its own EKF.
+         ROS 2 gets read-only copies of the same data on these topics for
+         logging/diagnostics only; it is not in the control loop. -->
+    <sensor name="IMU" type="imu" rate="100.0">
+        <link name="Hull"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <noise angle="0.05 0.05 0.05" angular_velocity="0.05 0.05 0.05" linear_acceleration="0.05 0.05 0.05"/>
+        <history samples="100"/>
+        <ros_publisher topic="/catfish/imu"/>
+    </sensor>
+
+    <sensor name="Pressure" type="pressure" rate="20.0">
+        <link name="Hull"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <noise pressure="0.05"/>
+        <history samples="100"/>
+        <ros_publisher topic="/catfish/pressure"/>
+    </sensor>
+
+    <sensor name="DVL" type="dvl" rate="20.0">
+        <link name="Hull"/>
+        <origin xyz="0 0 -0.08" rpy="0 3.1416 0"/>
+        <specs beam_angle="22.5"/>
+        <range velocity="3.0 3.0 3.0" altitude_min="0.1" altitude_max="50.0"/>
+        <noise velocity="0.01" altitude="0.03"/>
+        <history samples="100"/>
+        <ros_publisher topic="/catfish/dvl" altitude_topic="/catfish/dvl/range"/>
+    </sensor>
+
+    <!-- Ground-truth pose/velocity (world_ned frame), consumed ONLY by the
+         ArduSub JSON-SITL bridge node to feed position/quaternion/velocity
+         to ArduSub's own EKF; this is the "physics truth" state ArduSub
+         expects from an external simulator, not a simulated sensor. -->
+    <sensor name="Odom" type="odometry" rate="50.0">
+        <link name="Hull"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <history samples="100"/>
+        <ros_publisher topic="/catfish/odometry"/>
+    </sensor>
+
+    <!-- Single aggregated setpoint/state topic for all 7 thrusters, in the
+         order they are defined above (Float64MultiArray, values -1..1). -->
+    <ros_subscriber thrusters="/catfish/thruster_setpoints"/>
+    <ros_publisher thrusters="/catfish/thruster_state"/>
+
+    <world_transform xyz="$(arg robot_position)" rpy="0.0 0.0 0.0"/>
+</robot>
+</scenario>

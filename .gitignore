@@ -1,0 +1,25 @@
+# Colcon / ROS 2 workspace artifacts
+build/
+install/
+log/
+src/log/
+
+# ArduPilot SITL runtime artifacts
+src/mav.tlog
+src/mav.tlog.raw
+src/mav.parm
+src/eeprom.bin
+
+# Large CAD exports & local session state
+src/Catfish v1.2 Main Assem/
+src/Catfish v1.2 Main Assem.step
+src/Catfish v1.2 Main Assem.stl
+src/.drift/
+
+# Upstream Stonefish ROS 2 wrapper (cloned separately from patrykcieslak/stonefish_ros2)
+src/stonefish_ros2/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/

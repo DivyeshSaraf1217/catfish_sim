@@ -7,7 +7,7 @@ ROS 2 Jazzy workspace for simulating the **Catfish v1.2** 7-thruster vectored RO
 - **Stonefish (`stonefish_ros2`)** simulates rigid-body hydrodynamics, positive buoyancy (`15.5 kg` hull mass vs `16.0 kg` displaced water), T200 thruster forces, and raw sensors (IMU, pressure, DVL, ground-truth odometry).
 - **ArduSub SITL (`--model JSON`)** runs ArduPilot's EKF, flight modes (`MANUAL`, `ALT_HOLD`, `STABILIZE`), PID loops, and `AP_Motors6DOF` (`SUB_FRAME_CUSTOM`).
 - **`rov_sim`** bridges the two without duplicating control/mixing logic:
-  - `ardusub_bridge_node`: Stonefish truth (`/catfish/imu`, `/catfish/odometry`) -> ArduSub JSON-SITL UDP (`127.0.0.1:9003`), and ArduSub servo PWM (`0.0.0.0:9002`) -> `/catfish/thruster_setpoints`.
+  - `ardusub_bridge_node`: Listens on UDP `0.0.0.0:9002` for ArduSub's `servo_packet_16` PWM frames (publishing `/catfish/thruster_setpoints`) and replies directly to ArduSub's JSON-SITL source port with Stonefish truth (`/catfish/imu`, `/catfish/odometry`).
   - `teleop_relay_node`: ROS 2 `/catfish/cmd_vel`, `/catfish/arm`, and `/catfish/mode` -> ArduSub MAVLink (`tcp:127.0.0.1:5762` by default).
   - `cli_teleop`: Interactive terminal keyboard controller for driving, arming/disarming, and switching flight modes.
 

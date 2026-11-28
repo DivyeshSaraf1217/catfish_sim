@@ -22,6 +22,7 @@ import socket
 import struct
 
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from sensor_msgs.msg import Imu
 from nav_msgs.msg import Odometry
@@ -90,10 +91,13 @@ class ArduSubBridgeNode(Node):
         self._have_odom = False
         self._start_time = self.get_clock().now()
         self._frame_count = 0
+        # SIM_JSON binds an ephemeral UDP port and sends servo packets to
+        # bridge_listen_port (9002), then blocks on recv() on that same
+        # ephemeral socket. Reply directly to the sender (ip, port).
+        self._ardusub_addr = None
 
-        # UDP sockets: one for sending sensor JSON to ArduSub, one bound
-        # locally to receive ArduSub's servo-output packets.
-        self._send_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        # Single UDP socket bound to bridge_listen_port (9002) for both
+        # receiving ArduSub's servo packets and replying with sensor JSON.
         self._recv_sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self._recv_sock.setblocking(False)
         self._recv_sock.bind(('0.0.0.0', self._listen_port))
@@ -110,9 +114,8 @@ class ArduSubBridgeNode(Node):
         self._recv_timer = self.create_timer(0.005, self._poll_servo_packets)
 
         self.get_logger().info(
-            f'ArduSub JSON bridge: sending truth state to '
-            f'{self._ardusub_ip}:{self._sensor_port}, listening for servo '
-            f'output on 0.0.0.0:{self._listen_port}')
+            f'ArduSub JSON bridge: listening for servo output on '
+            f'0.0.0.0:{self._listen_port}, will reply to ArduSub source port')
 
     def _imu_cb(self, msg: Imu):
         self._gyro = (msg.angular_velocity.x, msg.angular_velocity.y, msg.angular_velocity.z)
@@ -130,9 +133,9 @@ class ArduSubBridgeNode(Node):
         self._have_odom = True
 
     def _send_sensor_frame(self):
-        if not (self._have_imu and self._have_odom):
-            # Nothing meaningful to send yet -- avoid feeding ArduSub zeros
-            # before Stonefish has produced a first sample.
+        if not (self._have_imu and self._have_odom) or self._ardusub_addr is None:
+            # Wait until Stonefish has produced a sample and ArduSub has sent
+            # its first servo packet so we know its ephemeral UDP port.
             return
 
         w, x, y, z = self._quat_wxyz
@@ -152,14 +155,18 @@ class ArduSubBridgeNode(Node):
         }
         line = (json.dumps(packet) + '\n').encode('ascii')
         try:
-            self._send_sock.sendto(line, (self._ardusub_ip, self._sensor_port))
+            self._recv_sock.sendto(line, self._ardusub_addr)
         except OSError as e:
             self.get_logger().warn(f'Failed to send sensor frame to ArduSub: {e}', throttle_duration_sec=5.0)
 
     def _poll_servo_packets(self):
         try:
             while True:
-                data, _ = self._recv_sock.recvfrom(4096)
+                data, addr = self._recv_sock.recvfrom(4096)
+                if addr != self._ardusub_addr:
+                    self._ardusub_addr = addr
+                    self.get_logger().info(
+                        f'Detected ArduSub JSON-SITL peer at {addr[0]}:{addr[1]}')
                 self._handle_servo_packet(data)
         except BlockingIOError:
             pass
@@ -206,11 +213,12 @@ def main(args=None):
     node = ArduSubBridgeNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, ExternalShutdownException):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

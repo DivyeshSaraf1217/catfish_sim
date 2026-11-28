@@ -1,6 +1,7 @@
 # Tuned ArduSub SITL parameters for Catfish v1.2 (Stonefish 15.5 kg hull)
-# Usage:
-#   sim_vehicle.py -v ArduSub -f vectored --model JSON \
+# Usage (MUST use a sea-level location like -L RATBeach so simulated water
+# pressure is positive instead of negative):
+#   sim_vehicle.py -v ArduSub -f vectored --model JSON -L RATBeach \
 #     --add-param-file=$HOME/nemo_sim/src/rov_sim/config/ardusub_catfish.parm --map --console
 
 # Custom 7-thruster vectored frame (SUB_FRAME_CUSTOM in AP_Motors6DOF.cpp)
@@ -14,6 +15,15 @@ ATC_RAT_YAW_D    0.003
 ATC_ANG_YAW_P    2.5
 ATC_RAT_RLL_P    0.06
 ATC_RAT_PIT_P    0.06
+
+# Softened vertical depth-hold PIDs matched to 102 N vertical thrust / 15.5 kg
+# (+0.5 kg positive buoyancy => neutral hover throttle slightly below 0.5)
+PSC_D_POS_P      1.0
+PSC_D_VEL_P      2.0
+PSC_D_ACC_P      0.08
+PSC_D_ACC_I      0.12
+PSC_D_ACC_FF     0.0
+MOT_THST_HOVER   0.49
 
 # Relax SITL arming checks for JSON backend without simulated GPS/RC
 ARMING_SKIPCHK   16776767

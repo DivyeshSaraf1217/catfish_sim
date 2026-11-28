@@ -11,8 +11,8 @@ Starts, in order:
      (Twist on /catfish/cmd_vel -> MAVLink MANUAL_CONTROL to ArduSub).
 
 Typical usage:
-    # terminal 1
-    sim_vehicle.py -v ArduSub -f vectored --model JSON \
+    # terminal 1 (-L RATBeach sets sea-level alt=0 so SITL baro depth works)
+    sim_vehicle.py -v ArduSub -f vectored --model JSON -L RATBeach \
       --add-param-file=~/nemo_sim/src/rov_sim/config/ardusub_catfish.parm --map --console
 
     # terminal 2

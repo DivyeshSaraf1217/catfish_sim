@@ -83,7 +83,7 @@
     <actuator name="Thruster2" type="thruster">
         <link name="Hull"/>
         <origin xyz="0.180 -0.178 0.054" rpy="0 0 -2.3562"/>
-        <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+        <specs max_setpoint="1.0" inverted_setpoint="true" normalized_setpoint="true"/>
         <propeller diameter="0.076" right="false">
             <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
             <material name="Neutral"/>
@@ -100,7 +100,7 @@
     <actuator name="Thruster3" type="thruster">
         <link name="Hull"/>
         <origin xyz="-0.180 0.178 0.054" rpy="0 0 0.7854"/>
-        <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+        <specs max_setpoint="1.0" inverted_setpoint="true" normalized_setpoint="true"/>
         <propeller diameter="0.076" right="false">
             <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
             <material name="Neutral"/>
@@ -151,7 +151,7 @@
     <actuator name="Thruster6" type="thruster">
         <link name="Hull"/>
         <origin xyz="0.038 -0.170 0.009" rpy="0 -1.5708 0"/>
-        <specs max_setpoint="1.0" inverted_setpoint="false" normalized_setpoint="true"/>
+        <specs max_setpoint="1.0" inverted_setpoint="true" normalized_setpoint="true"/>
         <propeller diameter="0.076" right="false">
             <mesh filename="$(find rov_sim)/data/meshes/propeller.obj" scale="0.4"/>
             <material name="Neutral"/>

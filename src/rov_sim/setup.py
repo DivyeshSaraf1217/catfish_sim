@@ -13,7 +13,7 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
         ('share/' + package_name + '/scenarios', glob('scenarios/*.scn')),
-        ('share/' + package_name + '/config', glob('config/*.yaml')),
+        ('share/' + package_name + '/config', glob('config/*.yaml') + glob('config/*.parm')),
         ('share/' + package_name + '/data/meshes', glob('data/meshes/*')),
     ],
     install_requires=['setuptools'],

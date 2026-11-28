@@ -12,7 +12,8 @@ Starts, in order:
 
 Typical usage:
     # terminal 1
-    sim_vehicle.py -v ArduSub -f vectored --model JSON --map --console
+    sim_vehicle.py -v ArduSub -f vectored --model JSON \
+      --add-param-file=~/nemo_sim/src/rov_sim/config/ardusub_catfish.parm --map --console
 
     # terminal 2
     ros2 launch rov_sim catfish_sim.launch.py

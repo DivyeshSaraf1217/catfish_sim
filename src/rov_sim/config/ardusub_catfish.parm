@@ -1,0 +1,19 @@
+# Tuned ArduSub SITL parameters for Catfish v1.2 (Stonefish 15.5 kg hull)
+# Usage:
+#   sim_vehicle.py -v ArduSub -f vectored --model JSON \
+#     --add-param-file=$HOME/nemo_sim/src/rov_sim/config/ardusub_catfish.parm --map --console
+
+# Custom 7-thruster vectored frame (SUB_FRAME_CUSTOM in AP_Motors6DOF.cpp)
+FRAME_CONFIG     7
+
+# Softened attitude rate/angle PIDs matched to Catfish's compact inertia
+# (default BlueROV2 gains cause yaw/roll limit-cycle oscillations)
+ATC_RAT_YAW_P    0.04
+ATC_RAT_YAW_I    0.005
+ATC_RAT_YAW_D    0.003
+ATC_ANG_YAW_P    2.5
+ATC_RAT_RLL_P    0.06
+ATC_RAT_PIT_P    0.06
+
+# Relax SITL arming checks for JSON backend without simulated GPS/RC
+ARMING_SKIPCHK   16776767

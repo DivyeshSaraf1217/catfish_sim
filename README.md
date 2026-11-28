@@ -26,10 +26,11 @@ colcon build --packages-select rov_sim
 
 ## Running the Simulation (3 Terminals)
 
-1. **Start ArduSub SITL in JSON mode** (connects physics to Stonefish over UDP 9002/9003):
+1. **Start ArduSub SITL in JSON mode** (connects physics to Stonefish over UDP 9002 and loads tuned Catfish PIDs):
    ```bash
    cd ~/ardupilot
-   Tools/autotest/sim_vehicle.py -v ArduSub -f vectored --model JSON --map --console
+   Tools/autotest/sim_vehicle.py -v ArduSub -f vectored --model JSON \
+     --add-param-file=~/nemo_sim/src/rov_sim/config/ardusub_catfish.parm --map --console
    ```
 2. **Launch Stonefish GUI + ROS 2 bridge & teleop relay**:
    ```bash

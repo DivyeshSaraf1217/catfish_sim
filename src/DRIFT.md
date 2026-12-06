@@ -51,3 +51,4 @@
 
 - Single-thruster empirical pulses confirm all 7 thrusters (`T1..T7`) produce exact `SUB_FRAME_CUSTOM` surge/sway/heave/roll/pitch/yaw signs.
 - Armed `STABILIZE` (4s hover + 2s surge/dive) and `ALT_HOLD` (at `-L RATBeach` with `ardusub_catfish.parm`) both hold attitude within `< 1°` and track depth cleanly.
+- Real-hardware launch `launch/catfish_hw.launch.py` targets companion RPi (`uwu@192.168.1.10`) with `ros-jazzy-mavros`, `pymavlink`, `MAVProxy`, Holybro Pixhawk 6C (`/dev/ttyACM0`), and VectorNav VN-100S-CR (`/dev/ttyUSB0`, `115200` baud).

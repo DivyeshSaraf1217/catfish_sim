@@ -115,8 +115,19 @@ ros2 topic pub -r 10 /catfish/cmd_vel geometry_msgs/msg/Twist "{linear: {x: 0.5,
 
 ---
 
-## Hardware Transferability Notes
+## Hardware Transferability & Running on the RPi + Pixhawk 6C
 
-- **Directly reusable on real hardware:** ArduSub (`SUB_FRAME_CUSTOM`, `FRAME_CONFIG=7`), `teleop_relay_node` (repoint `mavlink_connection` to `/dev/ttyACM0` or UDP companion link), `cli_teleop`, and any ROS 2 autonomy publishing `/catfish/cmd_vel`, `/catfish/arm`, and `/catfish/mode`.
-- **Simulation-only:** Stonefish and `ardusub_bridge_node` are replaced by the physical vehicle, Pixhawk/Navigator autopilot, ESCs, and real sensors.
-- **Must re-calibrate in-pool:** Thruster spin polarity (`MOT_1_DIRECTION`..`MOT_7_DIRECTION`), true mass/trim/tether drag, `ATC_RAT_*` and `PSC_D_*` PID gains, compass/accelerometer/depth calibration, and re-enabling real `ARMING_CHECK` instead of `ARMING_SKIPCHK=16776767`.
+- **Directly reusable on real hardware:** ArduSub (`SUB_FRAME_CUSTOM`, `FRAME_CONFIG=7`), `teleop_relay_node`, `cli_teleop`, and any ROS 2 autonomy publishing `/catfish/cmd_vel`, `/catfish/arm`, and `/catfish/mode`.
+- **Simulation-only:** Stonefish and `ardusub_bridge_node` are replaced by the physical vehicle, Pixhawk 6C, ESCs, and real sensors.
+- **On the RPi (`uwu@192.168.1.10`):**
+  1. Start MAVProxy splitter (`~/start_pixhawk_mavproxy.sh`, routes Pixhawk USB serial to QGC on laptop `:14550`, `teleop_relay_node` on `:14551`, and `mavros` on `:14540`):
+     ```bash
+     ~/start_pixhawk_mavproxy.sh
+     ```
+  2. Launch the hardware ROS 2 stack (add `use_mavros:=true` whenever you want `/mavros/*` topics/services):
+     ```bash
+     source /opt/ros/jazzy/setup.bash && source ~/catfish_ws/install/setup.bash
+     ros2 launch rov_sim catfish_hw.launch.py
+     ```
+  3. Run `ros2 run rov_sim cli_teleop` on either the RPi or your laptop (`ROS_DOMAIN_ID=0`).
+- **Must re-calibrate in-pool:** Thruster spin polarity (`MOT_1_DIRECTION`..`MOT_7_DIRECTION`, props OFF first), true mass/trim/tether drag, `ATC_RAT_*` and `PSC_D_*` PID gains, compass/accelerometer/depth sensor calibration, and keeping real `ARMING_CHECK` enabled (do **not** copy SITL `ARMING_SKIPCHK=16776767`).
